@@ -874,9 +874,9 @@ const App: React.FC = () => {
       ) : (
         <>
           <main className="max-w-7xl mx-auto px-1 sm:px-2 py-1 flex-1 w-full select-none shrink-0 text-[8px] sm:text-xs">
-            <div className="bg-white rounded-xl border border-slate-150 shadow-md p-1.5 sm:p-2.5 space-y-1.5">
+            <div className="bg-gradient-to-b from-white to-slate-50/50 rounded-2xl border border-slate-100 shadow-[0_15px_42px_-12px_rgba(15,23,42,0.08),0_0_1px_rgba(15,23,42,0.1)] hover:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12),0_0_1px_rgba(15,23,42,0.12)] p-2 sm:p-3 space-y-2 sm:space-y-3 transition-all duration-300">
               {/* 상부 2단 좌우 대칭 레이아웃 */}
-              <div className="grid grid-cols-2 gap-1.5 sm:gap-4 items-stretch divide-x divide-slate-200">
+              <div className="grid grid-cols-2 gap-2 sm:gap-5 items-stretch divide-x divide-slate-100">
                 {/* 왼쪽: 기본 조건 설정 */}
                 <div className="space-y-1.5 sm:space-y-2 pb-0 pr-1.5 sm:pr-4">
                   <div className="flex items-center gap-1 pb-1 border-b border-slate-100">
