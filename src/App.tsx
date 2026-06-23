@@ -480,26 +480,26 @@ const App: React.FC = () => {
   if (!results) return null;
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans selection:bg-red-100 selection:text-red-900 pb-28 flex flex-col">
-      <header className="bg-white border-b-4 border-[#E2000F] px-6 py-6 sticky top-0 z-40 shadow-md">
+    <div className="min-h-screen bg-[#f8fafc] font-sans selection:bg-red-100 selection:text-red-900 pb-16 flex flex-col">
+      <header className="bg-white border-b border-[#E2000F] px-1.5 py-0.25 sm:px-3 sm:py-1 sticky top-0 z-40 shadow-sm leading-none">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-gradient-to-tr from-[#E2000F] to-[#F37321] rounded-2xl flex items-center justify-center text-white font-black text-3xl shadow-lg">T</div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">SKT 요금 계산기</h1>
-              <p className="text-xs text-[#E2000F] font-black uppercase tracking-widest">Professional AI Consulting</p>
+          <div className="flex items-center gap-0.5 sm:gap-2">
+            <div className="w-1.5 h-1.5 sm:w-4 sm:h-4 bg-gradient-to-tr from-[#E2000F] to-[#F37321] rounded-sm sm:rounded flex items-center justify-center text-white font-black text-[3.5px] sm:text-[9.5px] shadow-inner">T</div>
+            <div className="leading-none flex flex-col justify-center">
+              <h1 className="text-[4.5px] sm:text-[10px] font-black text-slate-900 tracking-tight leading-none">SKT 요금 계산기</h1>
+              <p className="text-[2.5px] sm:text-[5px] text-[#E2000F] font-black uppercase tracking-widest leading-none mt-0.25">Professional AI Consulting</p>
             </div>
           </div>
           {isAdmin && (
-            <div className="flex gap-2">
+            <div className="flex gap-1">
                <button 
                  onClick={handleManualSave} 
                  disabled={isSaving}
-                 className={`px-6 py-3 rounded-2xl text-sm font-black text-white transition-all shadow-lg ${isSaving ? 'bg-slate-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'}`}
+                 className={`px-3 py-1 rounded-md text-[8px] sm:text-xs font-black text-white transition-all shadow ${isSaving ? 'bg-slate-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'}`}
                >
-                 {isSaving ? <><i className="fas fa-spinner fa-spin mr-2"></i>저장 중...</> : '데이터 저장'}
+                 {isSaving ? <><i className="fas fa-spinner fa-spin mr-1"></i>저장...</> : '데이터 저장'}
                </button>
-               <button onClick={() => setIsAdmin(false)} className="px-6 py-3 rounded-2xl text-sm font-black bg-slate-800 text-white transition-all shadow-md hover:bg-slate-700">관리 종료</button>
+               <button onClick={() => setIsAdmin(false)} className="px-3 py-1 rounded-md text-[8px] sm:text-xs font-black bg-slate-800 text-white transition-all shadow hover:bg-slate-700">관리 종료</button>
             </div>
           )}
         </div>
@@ -851,36 +851,36 @@ const App: React.FC = () => {
         </div>
       ) : (
         <>
-          <main className="max-w-6xl mx-auto p-3 sm:p-6 lg:p-10 grid grid-cols-12 gap-3 sm:gap-6 lg:gap-10 items-start flex-1 w-full">
-            <div className="col-span-5 space-y-4 sm:space-y-6 lg:space-y-8">
-              <section className="bg-white p-3.5 sm:p-6 md:p-8 rounded-2xl md:rounded-[2.5rem] shadow-xl border-2 border-slate-100 space-y-4 sm:space-y-6">
-                <div className="flex items-center gap-2 border-b-2 border-slate-50 pb-3 sm:pb-4">
-                  <i className="fas fa-check-circle text-[#E2000F] text-sm sm:text-base md:text-xl"></i>
-                  <h3 className="text-xs sm:text-sm md:text-lg font-black text-slate-900 uppercase">기본 조건 설정</h3>
+          <main className="max-w-6xl mx-auto p-1 sm:p-3 lg:p-4 grid grid-cols-12 gap-1 sm:gap-3 lg:gap-4 items-start flex-1 w-full select-none">
+            <div className="col-span-5 space-y-1 sm:space-y-2 lg:space-y-3">
+              <section className="bg-white p-1.5 sm:p-3 md:p-4 rounded-lg md:rounded-2xl shadow-md border border-slate-100 space-y-1 sm:space-y-2.5">
+                <div className="flex items-center gap-1 border-b border-slate-100 pb-1 sm:pb-2">
+                  <i className="fas fa-check-circle text-[#E2000F] text-[10px] sm:text-xs md:text-sm"></i>
+                  <h3 className="text-[10px] sm:text-xs md:text-sm font-black text-slate-900 uppercase">기본 조건 설정</h3>
                 </div>
                 
-                <div className="space-y-2.5">
-                  <label className="block text-[10px] sm:text-xs font-black text-slate-500 uppercase tracking-tighter">라인업 선택</label>
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                <div className="space-y-1">
+                  <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-500 uppercase tracking-tighter">라인업 선택</label>
+                  <div className="grid grid-cols-4 gap-0.5 sm:gap-1">
                     {CATEGORIES.map(cat => (
                       <button
                         key={cat.id}
                         type="button"
                         onClick={() => handleCategoryChange(cat.id as DeviceCategory)}
-                        className={`py-2 sm:py-3 rounded-xl sm:rounded-2xl flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all border-2 cursor-pointer ${userCategory === cat.id ? 'bg-[#E2000F] border-[#E2000F] text-white shadow-lg' : 'bg-slate-50 border-slate-100 text-slate-500 hover:border-slate-200'}`}
+                        className={`py-0.5 sm:py-1 rounded sm:rounded-md flex flex-col items-center justify-center gap-0.25 transition-all border cursor-pointer ${userCategory === cat.id ? 'bg-[#E2000F] border-[#E2000F] text-white shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:border-slate-200'}`}
                       >
-                        <i className={`fas ${cat.icon} text-xs sm:text-base md:text-lg`}></i>
-                        <span className="text-[9px] sm:text-[11px] font-black">{cat.name}</span>
+                        <i className={`fas ${cat.icon} text-[8px] sm:text-xs md:text-sm`}></i>
+                        <span className="text-[7px] sm:text-[9px] font-black leading-none">{cat.name}</span>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] sm:text-xs font-black text-slate-500 mb-1.5 uppercase tracking-tighter">단말기 모델</label>
+                  <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-500 mb-0.5 uppercase tracking-tighter">단말기 모델</label>
                   <div className="relative">
                     <select 
-                      className="w-full px-3 sm:px-6 py-2.5 sm:py-4 pr-8 sm:pr-12 rounded-xl sm:rounded-2xl border-4 border-slate-100 bg-slate-50 font-black text-xs sm:text-base md:text-xl text-slate-900 focus:border-[#E2000F] outline-none transition-all appearance-none cursor-pointer" 
+                      className="w-full px-1.5 sm:px-3 py-0.75 sm:py-1.5 pr-4 sm:pr-8 rounded border border-slate-200 bg-slate-50 font-black text-[9px] sm:text-xs md:text-sm text-slate-900 focus:border-[#E2000F] outline-none transition-all appearance-none cursor-pointer" 
                       value={state.deviceId} 
                       onChange={(e) => setState({...state, deviceId: e.target.value})}
                     >
@@ -890,64 +890,64 @@ const App: React.FC = () => {
                         <option disabled>등록된 모델 없음</option>
                       )}
                     </select>
-                    <div className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                      <i className="fas fa-chevron-down text-xs sm:text-sm"></i>
+                    <div className="absolute right-1.5 sm:right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                      <i className="fas fa-chevron-down text-[7px] sm:text-xs"></i>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="block text-[10px] sm:text-xs font-black text-slate-400 mb-1 uppercase tracking-tighter">가입 유형</label>
-                  <div className="flex bg-slate-100 p-1.5 rounded-xl sm:rounded-2xl">
-                    <button onClick={() => setState({...state, joinType: JoinType.NEW})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.joinType === JoinType.NEW ? 'bg-white shadow-md text-[#E2000F]' : 'text-slate-500'}`}>신규</button>
-                    <button onClick={() => setState({...state, joinType: JoinType.MNP})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.joinType === JoinType.MNP ? 'bg-white shadow-md text-[#E2000F]' : 'text-slate-500'}`}>번호이동</button>
-                    <button onClick={() => setState({...state, joinType: JoinType.CHANGE})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.joinType === JoinType.CHANGE ? 'bg-white shadow-md text-[#E2000F]' : 'text-slate-500'}`}>기기변경</button>
+                <div className="space-y-0.5">
+                  <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-400 mb-0.25 uppercase tracking-tighter">가입 유형</label>
+                  <div className="flex bg-slate-100 p-0.5 rounded sm:rounded-lg">
+                    <button onClick={() => setState({...state, joinType: JoinType.NEW})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.joinType === JoinType.NEW ? 'bg-white shadow-sm text-[#E2000F]' : 'text-slate-500'}`}>신규</button>
+                    <button onClick={() => setState({...state, joinType: JoinType.MNP})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.joinType === JoinType.MNP ? 'bg-white shadow-sm text-[#E2000F]' : 'text-slate-500'}`}>번호이동</button>
+                    <button onClick={() => setState({...state, joinType: JoinType.CHANGE})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.joinType === JoinType.CHANGE ? 'bg-white shadow-sm text-[#E2000F]' : 'text-slate-500'}`}>기변</button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2">
                   <div>
-                    <label className="block text-[10px] sm:text-xs font-black text-slate-400 mb-1 uppercase tracking-tighter">납부 방식</label>
-                    <div className="flex bg-slate-100 p-1.5 rounded-xl sm:rounded-2xl">
-                      <button onClick={() => setState({...state, paymentMethod: PaymentMethod.INSTALLMENT})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.paymentMethod === PaymentMethod.INSTALLMENT ? 'bg-white shadow-md text-[#E2000F]' : 'text-slate-500'}`}>할부</button>
-                      <button onClick={() => setState({...state, paymentMethod: PaymentMethod.LUMP_SUM})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.paymentMethod === PaymentMethod.LUMP_SUM ? 'bg-white shadow-md text-[#E2000F]' : 'text-slate-500'}`}>일시불</button>
+                    <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-400 mb-0.25 uppercase tracking-tighter">납부 방식</label>
+                    <div className="flex bg-slate-100 p-0.5 rounded sm:rounded-lg">
+                      <button onClick={() => setState({...state, paymentMethod: PaymentMethod.INSTALLMENT})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.paymentMethod === PaymentMethod.INSTALLMENT ? 'bg-white shadow-sm text-[#E2000F]' : 'text-slate-500'}`}>할부</button>
+                      <button onClick={() => setState({...state, paymentMethod: PaymentMethod.LUMP_SUM})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.paymentMethod === PaymentMethod.LUMP_SUM ? 'bg-white shadow-sm text-[#E2000F]' : 'text-slate-500'}`}>일시불</button>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] sm:text-xs font-black text-slate-400 mb-1 uppercase tracking-tighter">할인 구분</label>
-                    <div className="flex bg-slate-100 p-1.5 rounded-xl sm:rounded-2xl">
-                      <button onClick={() => setState({...state, discountType: DiscountType.SUBSIDY})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.discountType === DiscountType.SUBSIDY ? 'bg-white shadow-md text-[#F37321]' : 'text-slate-500'}`}>공시</button>
-                      <button onClick={() => setState({...state, discountType: DiscountType.CONTRACT})} className={`flex-1 py-1.5 sm:py-3 rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-black transition-all cursor-pointer ${state.discountType === DiscountType.CONTRACT ? 'bg-white shadow-md text-[#F37321]' : 'text-slate-500'}`}>선약</button>
+                    <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-400 mb-0.25 uppercase tracking-tighter">할인 구분</label>
+                    <div className="flex bg-slate-100 p-0.5 rounded sm:rounded-lg">
+                      <button onClick={() => setState({...state, discountType: DiscountType.SUBSIDY})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.discountType === DiscountType.SUBSIDY ? 'bg-white shadow-sm text-[#F37321]' : 'text-slate-500'}`}>공시</button>
+                      <button onClick={() => setState({...state, discountType: DiscountType.CONTRACT})} className={`flex-1 py-0.5 sm:py-1 rounded sm:rounded-md text-[8px] sm:text-xs font-black transition-all cursor-pointer ${state.discountType === DiscountType.CONTRACT ? 'bg-white shadow-sm text-[#F37321]' : 'text-slate-500'}`}>선약</button>
                     </div>
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-[10px] sm:text-xs font-black text-slate-500 mb-1.5 tracking-tighter text-[#E2000F] flex items-center gap-1">
+                  <label className="block text-[7px] sm:text-[9.5px] font-black text-slate-500 mb-0.5 tracking-tighter text-[#E2000F] flex items-center gap-0.5">
                     <i className="fas fa-edit"></i> 임직원 할인금액 (직접 입력)
                   </label>
                   <div className="relative">
                     <input 
                       type="number" 
-                      className="w-full px-3 sm:px-6 py-2.5 sm:py-4 pr-8 sm:pr-12 rounded-xl sm:rounded-2xl border-4 border-slate-100 bg-slate-50 font-black text-sm sm:text-lg md:text-xl text-slate-900 focus:border-[#E2000F] focus:bg-white outline-none transition-all placeholder:text-slate-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
+                      className="w-full px-1.5 sm:px-3 py-0.75 sm:py-1.5 pr-4 sm:pr-8 rounded border border-slate-200 bg-slate-50 font-black text-[9px] sm:text-sm md:text-base text-slate-900 focus:border-[#E2000F] focus:bg-white outline-none transition-all placeholder:text-slate-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
                       value={state.employeeDiscount || ''} 
                       onChange={(e) => {
                         const val = e.target.value === '' ? 0 : Number(e.target.value);
                         setState(prev => ({ ...prev, employeeDiscount: val }));
                       }}
-                      placeholder="금액(원) 입력"
+                      placeholder="금액(원) 직접 입력"
                     />
-                    <span className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 font-black text-sm sm:text-lg md:text-xl text-slate-400 pointer-events-none">원</span>
+                    <span className="absolute right-1.5 sm:right-3 top-1/2 -translate-y-1/2 font-black text-[9px] sm:text-sm md:text-base text-slate-400 pointer-events-none">원</span>
                   </div>
                   
-                  <div className="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-                    <div className="flex flex-wrap gap-1">
+                  <div className="mt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+                    <div className="flex flex-wrap gap-0.5">
                       {[100000, 50000, 10000].map(amt => (
                         <button
                           key={amt}
                           type="button"
                           onClick={() => setState(prev => ({ ...prev, employeeDiscount: (prev.employeeDiscount || 0) + amt }))}
-                          className="px-2 py-1 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-[10px] sm:text-xs font-black rounded-lg transition-all cursor-pointer border border-slate-200"
+                          className="px-1 py-0.25 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-[7px] sm:text-[10px] font-black rounded transition-all cursor-pointer border border-slate-200"
                         >
                           +{amt / 10000}만
                         </button>
@@ -955,43 +955,43 @@ const App: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setState(prev => ({ ...prev, employeeDiscount: 0 }))}
-                        className="px-2 py-1 bg-red-50 hover:bg-red-100 active:bg-red-200 text-[#E2000F] text-[10px] sm:text-xs font-black rounded-lg transition-all cursor-pointer border border-red-100"
+                        className="px-1 py-0.25 bg-red-50 hover:bg-red-100 active:bg-red-200 text-[#E2000F] text-[7px] sm:text-[10px] font-black rounded transition-all cursor-pointer border border-red-100"
                       >
-                        지우기
+                        지움
                       </button>
                     </div>
                     
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] sm:text-xs md:text-sm font-black text-slate-700 bg-slate-100 px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 inline-block">
+                      <span className="text-[7.5px] sm:text-[11px] font-black text-slate-700 bg-slate-50 px-1 py-0.25 rounded border border-slate-100 inline-block">
                         {formatKrw(state.employeeDiscount)}
                       </span>
                     </div>
                   </div>
 
                   {/* 할인단가표 보기 버튼 */}
-                  <div className="mt-3 text-right">
+                  <div className="mt-0.5 text-right">
                     <button 
                         type="button"
                         onClick={() => setShowSecretModal(true)}
-                        className="text-[9px] sm:text-[10px] md:text-xs font-bold text-slate-400 hover:text-[#E2000F] hover:underline transition-all cursor-pointer"
+                        className="text-[7px] sm:text-[9px] md:text-[10px] font-bold text-slate-400 hover:text-[#E2000F] hover:underline transition-all cursor-pointer"
                     >
-                        <i className="fas fa-search mr-1"></i>할인단가표 보기
+                        <i className="fas fa-search mr-0.5"></i>단가표 보기
                     </button>
                   </div>
                 </div>
               </section>
 
-              <section className="bg-white p-3.5 sm:p-6 md:p-8 rounded-2xl md:rounded-[2.5rem] shadow-xl border-2 border-slate-100 space-y-4 sm:space-y-6">
-                <div className="flex items-center gap-2 border-b-2 border-slate-50 pb-3 sm:pb-4">
-                  <i className="fas fa-layer-group text-[#F37321] text-sm sm:text-base md:text-xl"></i>
-                  <h3 className="text-xs sm:text-sm md:text-lg font-black text-slate-900 uppercase">요금제 설계</h3>
+              <section className="bg-white p-1.5 sm:p-3 md:p-4 rounded-lg md:rounded-2xl shadow-md border border-slate-100 space-y-1 sm:space-y-2.5">
+                <div className="flex items-center gap-1 border-b border-slate-100 pb-1 sm:pb-2">
+                  <i className="fas fa-layer-group text-[#F37321] text-[10px] sm:text-xs md:text-sm"></i>
+                  <h3 className="text-[10px] sm:text-xs md:text-sm font-black text-slate-900 uppercase">요금제 설계</h3>
                 </div>
                 
-                <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-1">
                   <div>
-                    <label className="block text-[9px] sm:text-xs font-black text-slate-400 mb-1 tracking-tighter">개통 요금제/유지기간 (M+{state.maintenanceMonths})</label>
+                    <label className="block text-[7px] sm:text-[8.5px] font-black text-slate-400 mb-0.5 tracking-tighter">개통요금/유지 (M+{state.maintenanceMonths})</label>
                     <select 
-                      className="w-full px-3 sm:px-5 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl border-4 border-slate-100 bg-slate-50 font-black text-xs sm:text-sm md:text-lg text-slate-900 outline-none cursor-pointer" 
+                      className="w-full px-1 sm:px-2 py-0.5 sm:py-1 rounded border border-slate-200 bg-slate-50 font-black text-[8px] sm:text-xs text-slate-900 outline-none cursor-pointer" 
                       value={state.initialPlanId} 
                       onChange={(e) => setState({...state, initialPlanId: e.target.value})}
                     >
@@ -999,9 +999,9 @@ const App: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[9px] sm:text-xs font-black text-slate-400 mb-1 tracking-tighter">유지기간 이후 변경 요금제</label>
+                    <label className="block text-[7px] sm:text-[8.5px] font-black text-slate-400 mb-0.5 tracking-tighter">유지 후 변경 요금제</label>
                     <select 
-                      className="w-full px-3 sm:px-5 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl border-4 border-slate-100 bg-slate-50 font-black text-xs sm:text-sm md:text-lg text-slate-900 outline-none cursor-pointer" 
+                      className="w-full px-1 sm:px-2 py-0.5 sm:py-1 rounded border border-slate-200 bg-slate-50 font-black text-[8px] sm:text-xs text-slate-900 outline-none cursor-pointer" 
                       value={state.afterPlanId} 
                       onChange={(e) => setState({...state, afterPlanId: e.target.value})}
                     >
@@ -1010,31 +1010,31 @@ const App: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-1">
-                  <div className="bg-slate-50 p-3 sm:p-4 md:p-6 rounded-xl sm:rounded-3xl flex items-center justify-between border-2 border-slate-100 cursor-pointer shadow-sm select-none" onClick={() => setState({...state, useFamilyDiscount: !state.useFamilyDiscount})}>
+                <div className="space-y-1">
+                  <div className="bg-slate-50 p-1 sm:p-2 rounded sm:rounded-xl flex items-center justify-between border border-slate-100 cursor-pointer select-none" onClick={() => setState({...state, useFamilyDiscount: !state.useFamilyDiscount})}>
                     <div>
-                      <h4 className="text-xs sm:text-sm md:text-base font-black text-slate-800 transition">SKT 온가족할인 적용</h4>
-                      <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold">기본료 30% 추가 할인</p>
+                      <h4 className="text-[9px] sm:text-xs font-black text-slate-800 leading-none">SKT 온가족할인 30%</h4>
+                      <p className="text-[6.5px] sm:text-[8px] text-slate-400 font-bold mt-0.25">기본료 30% 추가 할인</p>
                     </div>
-                    <div className={`w-12 sm:w-16 h-6 sm:h-8 rounded-full relative transition-all duration-300 shadow-inner ${state.useFamilyDiscount ? 'bg-[#E2000F]' : 'bg-slate-300'}`}>
-                      <div className={`absolute top-0.5 sm:top-1 w-5 sm:h-6 sm:w-6 h-5 bg-white rounded-full shadow-lg transition-transform duration-300 ${state.useFamilyDiscount ? 'translate-x-6.5 sm:translate-x-9' : 'translate-x-0.5 sm:translate-x-1'}`}></div>
+                    <div className={`w-5 sm:w-10 h-3 sm:h-5 rounded-full relative transition-all duration-300 shadow-inner ${state.useFamilyDiscount ? 'bg-[#E2000F]' : 'bg-slate-300'}`}>
+                      <div className={`absolute top-0.5 w-2 sm:w-4 h-2 sm:h-4 bg-white rounded-full shadow transition-transform duration-300 ${state.useFamilyDiscount ? 'translate-x-2.5 sm:translate-x-5' : 'translate-x-0.5'}`}></div>
                     </div>
                   </div>
 
-                  <div className="bg-white p-3 sm:p-4 md:p-6 rounded-xl sm:rounded-3xl border-2 border-slate-100 shadow-sm space-y-2.5">
-                    <div className="flex flex-col gap-0.5">
-                      <h4 className="text-xs sm:text-sm md:text-base font-black text-slate-800">인터넷 결합할인</h4>
-                      <p className="text-[8px] sm:text-[10px] text-slate-400 font-bold leading-tight">요즘가족결합 1~2인 3,500원 / 3인이상 6,000원 할인</p>
+                  <div className="bg-white p-1 sm:p-2 rounded sm:rounded-xl border border-slate-100 shadow-sm space-y-0.75">
+                    <div className="flex flex-col">
+                      <h4 className="text-[9px] sm:text-xs font-black text-slate-800 leading-none">인터넷 가구결합</h4>
+                      <p className="text-[6.5px] sm:text-[8px] text-slate-400 font-bold mt-0.25">요즘가족결합: 1~2인 3,500원 / 3인이상 6,000원</p>
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
                       {[0, 3500, 6000].map((val) => (
                         <button
                           key={val}
                           type="button"
                           onClick={() => setState({...state, internetDiscount: val})}
-                          className={`py-2 sm:py-3 rounded-lg sm:rounded-2xl text-[9px] sm:text-[11px] font-black transition-all border-2 cursor-pointer ${state.internetDiscount === val ? 'bg-[#F37321] border-[#F37321] text-white shadow-md' : 'bg-slate-50 border-slate-50 text-slate-500'}`}
+                          className={`py-0.5 rounded sm:rounded-md text-[8px] sm:text-[10.5px] font-black transition-all border cursor-pointer ${state.internetDiscount === val ? 'bg-[#F37321] border-[#F37321] text-white shadow-sm' : 'bg-slate-50 border-slate-50 text-slate-500'}`}
                         >
-                          {val === 0 ? '없음' : `${val.toLocaleString()}원`}
+                          {val === 0 ? '결합안함' : `${val.toLocaleString()}원`}
                         </button>
                       ))}
                     </div>
@@ -1043,103 +1043,103 @@ const App: React.FC = () => {
               </section>
             </div>
 
-            <div className="col-span-7 space-y-4 sm:space-y-6 lg:space-y-8">
-              <section className="bg-gradient-to-br from-[#E2000F] via-[#F37321] to-[#E2000F] rounded-2xl md:rounded-[3rem] p-4 sm:p-6 md:p-10 shadow-2xl border-4 border-white/20 relative overflow-hidden text-center text-white">
-                <div className="absolute top-0 right-0 p-8 sm:p-16 opacity-10 rotate-12 pointer-events-none"><i className="fas fa-coins text-[4rem] sm:text-[8rem]"></i></div>
-                <div className="absolute bottom-0 left-0 p-8 sm:p-16 opacity-10 -rotate-12 pointer-events-none"><i className="fas fa-file-invoice-dollar text-[4rem] sm:text-[8rem]"></i></div>
+            <div className="col-span-7 space-y-1 sm:space-y-2 lg:space-y-3">
+              <section className="bg-gradient-to-br from-[#E2000F] via-[#F37321] to-[#E2000F] rounded-lg md:rounded-2xl p-1.5 sm:p-4 text-white shadow-xl border border-white/20 relative overflow-hidden text-center">
+                <div className="absolute top-0 right-0 p-2 sm:p-6 opacity-10 rotate-12 pointer-events-none"><i className="fas fa-coins text-[1rem] sm:text-[3.5rem]"></i></div>
+                <div className="absolute bottom-0 left-0 p-2 sm:p-6 opacity-10 -rotate-12 pointer-events-none"><i className="fas fa-file-invoice-dollar text-[1rem] sm:text-[3.5rem]"></i></div>
                 
-                <div className="relative z-10 space-y-4 sm:space-y-8">
+                <div className="relative z-10 space-y-1 sm:space-y-4">
                   <div>
-                    <span className="bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-xs md:text-sm font-black px-3 sm:px-6 py-1.5 sm:py-2.5 rounded-full uppercase tracking-widest border border-white/30 shadow-lg inline-block">최종 할부원금</span>
-                    <div className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black mt-3 sm:mt-6 tracking-tighter drop-shadow-2xl">{formatKrw(results.principal)}</div>
-                    <p className="text-[8px] sm:text-xs text-white/90 mt-2.5 sm:mt-4 font-bold bg-black/15 px-3 sm:px-6 py-1.5 sm:py-2 rounded-full inline-block">출고가 {formatKrw(selectedDevice.price)} {results.subsidy > 0 && ` - 지원금 ${formatKrw(results.subsidy)}`} {state.employeeDiscount > 0 && ` - 임직원할인 ${formatKrw(state.employeeDiscount)}`}</p>
+                    <span className="bg-white/20 backdrop-blur-md text-white text-[7px] sm:text-[9px] font-black px-1.5 sm:px-3 py-0.25 sm:py-1 rounded-full uppercase tracking-wider border border-white/30 shadow-inner inline-block leading-none">최종 할부원금</span>
+                    <div className="text-xs sm:text-xl md:text-2xl lg:text-3xl font-black mt-0.75 sm:mt-2.5 tracking-tighter drop-shadow-lg">{formatKrw(results.principal)}</div>
+                    <p className="text-[6px] sm:text-[9.5px] text-white/90 mt-0.5 sm:mt-1.5 font-bold bg-black/15 px-1.5 py-0.25 sm:py-1 rounded-full inline-block leading-none">출고가 {formatKrw(selectedDevice.price)} {results.subsidy > 0 && ` - 지원금 ${formatKrw(results.subsidy)}`} {state.employeeDiscount > 0 && ` - 임직원할인 ${formatKrw(state.employeeDiscount)}`}</p>
                   </div>
                   
-                  <div className="flex flex-col items-center justify-center pt-4 sm:pt-8 border-t border-white/20">
-                    <span className="text-white/80 text-[10px] sm:text-xs md:text-sm font-black uppercase tracking-widest mb-0.5 sm:mb-1">24개월 총 소요 비용</span>
-                    <div className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-black drop-shadow-sm">{formatKrw(results.total2Year)}</div>
+                  <div className="flex flex-col items-center justify-center pt-1 sm:pt-3 border-t border-white/10">
+                    <span className="text-white/80 text-[7px] sm:text-[9px] font-black uppercase tracking-wider mb-0.25">24개월 총 소요 비용</span>
+                    <div className="text-[10px] sm:text-base md:text-lg lg:text-xl font-black drop-shadow-sm">{formatKrw(results.total2Year)}</div>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-3 sm:gap-6 pt-1 sm:pt-2">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-3xl p-2.5 sm:p-6 border border-white/20 shadow-inner">
-                      <span className="text-white/80 text-[9px] sm:text-xs font-black block mb-1 sm:mb-2 uppercase tracking-tighter">월 단말기 납부액</span>
-                      <span className="text-xs sm:text-lg md:text-xl lg:text-2xl font-black">{formatKrw(results.monthlyInstallment)}</span>
+                  <div className="grid grid-cols-2 gap-1 sm:gap-2.5 pt-0.5">
+                    <div className="bg-white/10 backdrop-blur-sm rounded sm:rounded-xl p-1 sm:p-2 border border-white/10 shadow-inner">
+                      <span className="text-white/80 text-[6px] sm:text-[8.5px] font-black block mb-0.25 sm:mb-1 uppercase">월 단말기 납부액</span>
+                      <span className="text-[8px] sm:text-xs md:text-sm font-black">{formatKrw(results.monthlyInstallment)}</span>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-3xl p-2.5 sm:p-6 border border-white/20 shadow-inner">
-                      <span className="text-white/80 text-[9px] sm:text-xs font-black block mb-1 sm:mb-2 uppercase tracking-tighter">2년간 총 이자(5.9%)</span>
-                      <span className="text-xs sm:text-lg md:text-xl lg:text-2xl font-black">{formatKrw(results.totalInterest)}</span>
+                    <div className="bg-white/10 backdrop-blur-sm rounded sm:rounded-xl p-1 sm:p-2 border border-white/10 shadow-inner">
+                      <span className="text-white/80 text-[6px] sm:text-[8.5px] font-black block mb-0.25 sm:mb-1 uppercase">2년간 이자(5.9%)</span>
+                      <span className="text-[8px] sm:text-xs md:text-sm font-black">{formatKrw(results.totalInterest)}</span>
                     </div>
                   </div>
                   
                   {/* 신청 버튼 영역 */}
-                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-white/20">
+                  <div className="grid grid-cols-2 gap-1 sm:gap-2 mt-1 sm:mt-3 pt-1 sm:pt-2 border-t border-white/10">
                     <button 
                         onClick={() => setShowConsultModal(true)} 
-                        className="py-2.5 sm:py-4 bg-white text-[#E2000F] rounded-xl sm:rounded-2xl font-black text-xs sm:text-lg shadow-lg hover:bg-slate-100 transition-all flex items-center justify-center gap-1 sm:gap-2 cursor-pointer"
+                        className="py-1 sm:py-2 bg-white text-[#E2000F] rounded sm:rounded-md font-black text-[8px] sm:text-xs shadow hover:bg-slate-100 transition-all flex items-center justify-center gap-0.5 cursor-pointer"
                     >
-                        <i className="fas fa-headset text-xs sm:text-base"></i> 상담 신청
+                        <i className="fas fa-headset text-[8px] sm:text-xs"></i> 상담하기
                     </button>
                     <button 
                         onClick={() => setShowPurchaseModal(true)} 
-                        className="py-2.5 sm:py-4 bg-slate-900 text-white rounded-xl sm:rounded-2xl font-black text-xs sm:text-lg shadow-lg hover:bg-black transition-all flex items-center justify-center gap-1 sm:gap-2 border border-white/20 cursor-pointer"
+                        className="py-1 sm:py-2 bg-slate-900 text-white rounded sm:rounded-md font-black text-[8px] sm:text-xs shadow hover:bg-black transition-all flex items-center justify-center gap-0.5 border border-white/20 cursor-pointer"
                     >
-                        <i className="fas fa-cart-shopping text-xs sm:text-base"></i> 구매 신청
+                        <i className="fas fa-cart-shopping text-[8px] sm:text-xs"></i> 즉시접수
                     </button>
                   </div>
                 </div>
               </section>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
-                <div className="bg-white rounded-2xl md:rounded-[2.5rem] p-3.5 sm:p-8 shadow-xl border-2 border-slate-100 flex flex-col h-full relative">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-8">
-                    <div className="w-8 h-8 sm:w-12 sm:h-12 bg-amber-50 rounded-lg sm:rounded-2xl flex items-center justify-center text-amber-500 text-xs sm:text-xl shadow-inner"><i className="fas fa-hourglass-start"></i></div>
+              <div className="grid grid-cols-2 gap-1 sm:gap-2.5">
+                <div className="bg-white rounded-lg sm:rounded-2xl p-1 sm:p-3 shadow-md border border-slate-100 flex flex-col h-full relative">
+                  <div className="flex items-center gap-0.75 sm:gap-1.5 mb-1 sm:mb-2">
+                    <div className="w-4 h-4 sm:w-6 sm:h-6 bg-amber-50 rounded flex items-center justify-center text-amber-500 text-[8px] sm:text-xs shadow-inner"><i className="fas fa-hourglass-start"></i></div>
                     <div>
-                      <h4 className="text-xs sm:text-base font-black text-slate-900">개통 후 {state.maintenanceMonths}개월</h4>
-                      <p className="text-[8px] sm:text-[11px] text-slate-400 font-black uppercase tracking-widest leading-none mt-0.5 sm:mt-1">Initial Fee</p>
+                      <h4 className="text-[8px] sm:text-xs font-black text-slate-900">개통 후 {state.maintenanceMonths}개월</h4>
+                      <p className="text-[5px] sm:text-[8px] text-slate-400 font-black uppercase mt-0.25">Initial Fee</p>
                     </div>
                   </div>
-                  <div className="space-y-2 sm:space-y-4 flex-1">
-                    <div className="flex justify-between text-[11px] sm:text-sm font-black"><span className="text-slate-500 tracking-tighter">기본료 ({initialPlan.name})</span><span className="text-slate-900">{formatKrw(initialPlan.price)}</span></div>
-                    {results.initial.contractDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#E2000F]"><span className="tracking-tighter">선택약정(25%)</span><span>-{formatKrw(results.initial.contractDiscount)}</span></div>)}
-                    {results.initial.familyDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#F37321]"><span className="tracking-tighter font-black">온가족할인(30%)</span><span>-{formatKrw(results.initial.familyDiscount)}</span></div>)}
-                    {results.initial.internetDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#F37321]"><span className="tracking-tighter font-black">유선결합할인</span><span>-{formatKrw(results.initial.internetDiscount)}</span></div>)}
-                    <div className="flex justify-between text-[11px] sm:text-sm font-black pt-1.5 sm:pt-2 border-t border-slate-100"><span className="text-slate-500 tracking-tighter">단말기 할부금</span><span className="text-slate-900">{formatKrw(results.monthlyInstallment)}</span></div>
+                  <div className="space-y-0.5 sm:space-y-1.5 flex-1">
+                    <div className="flex justify-between text-[7px] sm:text-[10px] font-black"><span className="text-slate-500 tracking-tighter">기본료({initialPlan.name})</span><span className="text-slate-900">{formatKrw(initialPlan.price)}</span></div>
+                    {results.initial.contractDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#E2000F]"><span className="tracking-tighter">선약(25%)</span><span>-{formatKrw(results.initial.contractDiscount)}</span></div>)}
+                    {results.initial.familyDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#F37321]"><span className="tracking-tighter">온가족(30%)</span><span>-{formatKrw(results.initial.familyDiscount)}</span></div>)}
+                    {results.initial.internetDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#F37321]"><span className="tracking-tighter">인터넷결합</span><span>-{formatKrw(results.initial.internetDiscount)}</span></div>)}
+                    <div className="flex justify-between text-[7px] sm:text-[10px] font-black pt-0.5 border-t border-slate-100"><span className="text-slate-500 tracking-tighter">기기할부금</span><span className="text-slate-900">{formatKrw(results.monthlyInstallment)}</span></div>
                   </div>
-                  <div className="mt-4 sm:mt-8 pt-3 sm:pt-6 border-t-2 sm:border-t-4 border-slate-100 flex justify-between items-end gap-1.5"><span className="text-[8px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-0.5 sm:mb-1">월 예상 납부액</span><span className="text-sm sm:text-xl md:text-2xl font-black text-slate-900 leading-none whitespace-nowrap">{formatKrw(results.initial.total)}</span></div>
+                  <div className="mt-1 sm:mt-2 pt-0.5 border-t border-slate-100 flex justify-between items-end gap-0.5"><span className="text-[5px] sm:text-[8px] font-black text-slate-400 uppercase leading-none">월예상액</span><span className="text-[9px] sm:text-[13px] md:text-sm font-black text-slate-900 leading-none whitespace-nowrap">{formatKrw(results.initial.total)}</span></div>
                 </div>
 
-                <div className="bg-white rounded-2xl md:rounded-[2.5rem] p-3.5 sm:p-8 shadow-xl border-4 border-[#E2000F]/20 flex flex-col h-full relative">
-                  <div className="absolute top-0 right-0 bg-[#E2000F] text-white text-[7px] sm:text-[10px] font-black px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-bl-xl sm:rounded-bl-2xl shadow-md uppercase">OPTIMAL</div>
-                  <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-8">
-                    <div className="w-8 h-8 sm:w-12 sm:h-12 bg-red-50 rounded-lg sm:rounded-2xl flex items-center justify-center text-[#E2000F] text-xs sm:text-xl shadow-inner"><i className="fas fa-check-double"></i></div>
+                <div className="bg-white rounded-lg sm:rounded-2xl p-1 sm:p-3 shadow-md border border-[#E2000F]/20 flex flex-col h-full relative">
+                  <div className="absolute top-0 right-0 bg-[#E2000F] text-white text-[5px] sm:text-[8px] font-black px-1 sm:px-2 py-0.25 sm:py-1 rounded-bl sm:rounded-bl-md shadow uppercase leading-none">OPTIMAL</div>
+                  <div className="flex items-center gap-0.75 sm:gap-1.5 mb-1 sm:mb-2">
+                    <div className="w-4 h-4 sm:w-6 sm:h-6 bg-red-50 rounded flex items-center justify-center text-[#E2000F] text-[8px] sm:text-xs shadow-inner"><i className="fas fa-check-double"></i></div>
                     <div>
-                      <h4 className="text-xs sm:text-base font-black text-slate-900">변경 후 {24 - state.maintenanceMonths}개월</h4>
-                      <p className="text-[8px] sm:text-[11px] text-slate-400 font-black uppercase tracking-widest leading-none mt-0.5 sm:mt-1">Post-Period Fee</p>
+                      <h4 className="text-[8px] sm:text-xs font-black text-slate-900">변경 후 잔여</h4>
+                      <p className="text-[5px] sm:text-[8px] text-slate-400 font-black uppercase mt-0.25">Post Fee</p>
                     </div>
                   </div>
-                  <div className="space-y-2 sm:space-y-4 flex-1">
-                    <div className="flex justify-between text-[11px] sm:text-sm font-black"><span className="text-slate-500 tracking-tighter">기본료 ({afterPlan.name})</span><span className="text-slate-900">{formatKrw(afterPlan.price)}</span></div>
-                    {results.after.contractDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#E2000F]"><span className="tracking-tighter">선택약정(25%)</span><span>-{formatKrw(results.after.contractDiscount)}</span></div>)}
-                    {results.after.familyDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#F37321]"><span className="tracking-tighter font-black">온가족할인(30%)</span><span>-{formatKrw(results.after.familyDiscount)}</span></div>)}
-                    {results.after.internetDiscount > 0 && (<div className="flex justify-between text-[11px] sm:text-sm font-black text-[#F37321]"><span className="tracking-tighter font-black">유선결합할인</span><span>-{formatKrw(results.after.internetDiscount)}</span></div>)}
-                    <div className="flex justify-between text-[11px] sm:text-sm font-black pt-1.5 sm:pt-2 border-t border-slate-100"><span className="text-slate-500 tracking-tighter">단말기 할부금</span><span className="text-slate-900">{formatKrw(results.monthlyInstallment)}</span></div>
+                  <div className="space-y-0.5 sm:space-y-1.5 flex-1">
+                    <div className="flex justify-between text-[7px] sm:text-[10px] font-black"><span className="text-slate-500 tracking-tighter">기본료({afterPlan.name})</span><span className="text-slate-900">{formatKrw(afterPlan.price)}</span></div>
+                    {results.after.contractDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#E2000F]"><span className="tracking-tighter">선약(25%)</span><span>-{formatKrw(results.after.contractDiscount)}</span></div>)}
+                    {results.after.familyDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#F37321]"><span className="tracking-tighter">온가족(30%)</span><span>-{formatKrw(results.after.familyDiscount)}</span></div>)}
+                    {results.after.internetDiscount > 0 && (<div className="flex justify-between text-[7px] sm:text-[10px] font-black text-[#F37321]"><span className="tracking-tighter">인터넷결합</span><span>-{formatKrw(results.after.internetDiscount)}</span></div>)}
+                    <div className="flex justify-between text-[7px] sm:text-[10px] font-black pt-0.5 border-t border-slate-100"><span className="text-slate-500 tracking-tighter">기기할부금</span><span className="text-slate-900">{formatKrw(results.monthlyInstallment)}</span></div>
                   </div>
-                  <div className="mt-4 sm:mt-8 pt-3 sm:pt-6 border-t-2 sm:border-t-4 border-[#E2000F]/10 flex justify-between items-end gap-1.5"><span className="text-[8px] sm:text-[10px] font-black text-[#E2000F] uppercase tracking-widest leading-none mb-0.5 sm:mb-1">월 예상 납부액</span><span className="text-sm sm:text-xl md:text-2xl font-black text-[#E2000F] leading-none whitespace-nowrap">{formatKrw(results.after.total)}</span></div>
+                  <div className="mt-1 sm:mt-2 pt-0.5 border-t border-slate-100 flex justify-between items-end gap-0.5"><span className="text-[5px] sm:text-[8px] font-black text-[#E2000F] uppercase leading-none">월예상액</span><span className="text-[9px] sm:text-[13px] md:text-sm font-black text-[#E2000F] leading-none whitespace-nowrap">{formatKrw(results.after.total)}</span></div>
                 </div>
               </div>
             </div>
           </main>
 
           {/* Precautions Section */}
-          <section className="max-w-6xl mx-auto px-6 mt-4 mb-4">
-            <div className="bg-slate-50 rounded-[2rem] p-8 border-2 border-slate-100 shadow-sm">
-              <div className="flex gap-4">
-                <div className="text-slate-400 mt-1">
-                  <i className="fas fa-circle-info text-2xl"></i>
+          <section className="max-w-6xl mx-auto px-3 mt-1.5 mb-1.5">
+            <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 shadow-sm">
+              <div className="flex gap-2.5">
+                <div className="text-slate-400 mt-0.5">
+                  <i className="fas fa-circle-info text-base"></i>
                 </div>
                 <div className="flex-1">
-                  <h5 className="text-base font-black text-slate-800 mb-3 uppercase tracking-tighter">유의사항</h5>
-                  <p className="text-sm text-slate-500 font-bold leading-relaxed">
+                  <h5 className="text-xs font-black text-slate-800 mb-1 uppercase tracking-tighter">유의사항</h5>
+                  <p className="text-[10px] sm:text-xs text-slate-500 font-bold leading-normal">
                     ※ 공시지원금할인은 6개월(183일) 이후 5G단말기 42,000원 미만 / LTE단말기는 20,000원 미만으로 변경 시 공시지원금 차액이 위약금으로 청구 됩니다.
                   </p>
                 </div>
@@ -1149,24 +1149,24 @@ const App: React.FC = () => {
         </>
       )}
 
-      <footer className="max-w-6xl mx-auto px-6 mt-12 mb-12 text-center relative">
-        <div className="w-20 h-2 bg-gradient-to-r from-[#E2000F] to-[#F37321] mx-auto rounded-full mb-6 shadow-sm opacity-50"></div>
-        <p className="text-slate-400 text-xs font-black uppercase tracking-[0.4em]">SK TELECOM SALES CONSULTING • PROFESSIONAL v4.3</p>
-        <button onClick={() => isAdmin ? setIsAdmin(false) : setShowLogin(true)} className="absolute right-6 bottom-0 text-slate-300 pointer-events-auto hover:text-slate-500 transition-colors" title="관리자 설정"><i className="fas fa-cog text-lg"></i></button>
+      <footer className="max-w-6xl mx-auto px-3 mt-3 mb-3 text-center relative">
+        <div className="w-10 h-1 bg-gradient-to-r from-[#E2000F] to-[#F37321] mx-auto rounded-full mb-2 opacity-50"></div>
+        <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">SK TELECOM SALES CONSULTING • v4.3</p>
+        <button onClick={() => isAdmin ? setIsAdmin(false) : setShowLogin(true)} className="absolute right-3 bottom-0 text-slate-300 pointer-events-auto hover:text-slate-500 transition-colors" title="관리자 설정"><i className="fas fa-cog text-sm"></i></button>
       </footer>
 
       {/* 하단 고정 바 (Bottom Bar) */}
       {!isAdmin && (
-        <div className="fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-[#E2000F] to-[#F37321] text-white shadow-[0_-4px_20px_rgba(0,0,0,0.15)] animate-in slide-in-from-bottom duration-500">
-          <div className="max-w-6xl mx-auto px-6 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-1 sm:gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] sm:text-xs font-black opacity-80 uppercase tracking-tighter">최종 할부원금</span>
-              <span className="text-lg sm:text-2xl font-black tracking-tighter">{formatKrw(results.principal)}</span>
+        <div className="fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-[#E2000F] to-[#F37321] text-white shadow-[0_-4px_10px_rgba(0,0,0,0.15)] animate-in slide-in-from-bottom duration-500">
+          <div className="max-w-6xl mx-auto px-3 py-1.5 sm:py-2.5 flex flex-col sm:flex-row justify-between items-center gap-1 sm:gap-4">
+            <div className="flex items-center gap-2">
+              <span className="text-[8px] sm:text-[10px] font-black opacity-80 uppercase tracking-tighter">최종 할부원금</span>
+              <span className="text-sm sm:text-xl font-black tracking-tighter">{formatKrw(results.principal)}</span>
             </div>
-            <div className="hidden sm:block w-px h-6 bg-white/20"></div>
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] sm:text-xs font-black opacity-80 uppercase tracking-tighter">24개월 총 소요비용</span>
-              <span className="text-lg sm:text-2xl font-black tracking-tighter">{formatKrw(results.total2Year)}</span>
+            <div className="hidden sm:block w-px h-4 bg-white/20"></div>
+            <div className="flex items-center gap-2">
+              <span className="text-[8px] sm:text-[10px] font-black opacity-80 uppercase tracking-tighter">24개월 총 소요비용</span>
+              <span className="text-sm sm:text-xl font-black tracking-tighter">{formatKrw(results.total2Year)}</span>
             </div>
           </div>
         </div>
