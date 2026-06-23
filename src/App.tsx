@@ -235,7 +235,7 @@ const App: React.FC = () => {
   const [state, setState] = useState<CalculatorState>({
     deviceId: sortedDevices.find(d => d.category === 's-series')?.id || sortedDevices[0]?.id || '',
     initialPlanId: sortedPlans[0]?.id || '',
-    afterPlanId: sortedPlans[sortedPlans.length - 1]?.id || '',
+    afterPlanId: sortedPlans.find(p => p.name.includes('컴팩트플러스'))?.id || sortedPlans[sortedPlans.length - 1]?.id || '',
     discountType: DiscountType.CONTRACT,
     paymentMethod: PaymentMethod.INSTALLMENT,
     joinType: JoinType.CHANGE,
@@ -301,7 +301,7 @@ const App: React.FC = () => {
 
   const selectedDevice = useMemo(() => devices.find(d => d.id === state.deviceId) || sortedDevices[0], [devices, sortedDevices, state.deviceId]);
   const initialPlan = useMemo(() => plans.find(p => p.id === state.initialPlanId) || sortedPlans[0], [plans, sortedPlans, state.initialPlanId]);
-  const afterPlan = useMemo(() => plans.find(p => p.id === state.afterPlanId) || sortedPlans[sortedPlans.length - 1], [plans, sortedPlans, state.afterPlanId]);
+  const afterPlan = useMemo(() => plans.find(p => p.id === state.afterPlanId) || sortedPlans.find(p => p.name.includes('컴팩트플러스')) || sortedPlans[sortedPlans.length - 1], [plans, sortedPlans, state.afterPlanId]);
 
   const results = useMemo(() => {
     if (!selectedDevice || !initialPlan || !afterPlan) return null;
@@ -504,7 +504,7 @@ const App: React.FC = () => {
                 </button>
                 <button 
                   onClick={() => setShowPurchaseModal(true)} 
-                  className="px-3 py-1.5 bg-white border-2 border-[#2b6cb0] text-[#2b6cb0] rounded-md font-black text-[10px] sm:text-xs shadow-sm hover:bg-[#2b6cb0]/5 active:bg-[#2b6cb0]/10 transition-all flex items-center justify-center gap-1 border border-white/20 cursor-pointer"
+                  className="px-3 py-1.5 bg-white border-2 border-[#2b6cb0] text-[#2b6cb0] rounded-md font-black text-[10px] sm:text-xs shadow-sm hover:bg-[#2b6cb0]/5 active:bg-[#2b6cb0]/10 transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <i className="fas fa-cart-shopping"></i> 즉시접수
                 </button>
@@ -873,7 +873,7 @@ const App: React.FC = () => {
         </div>
       ) : (
         <>
-          <main className="max-w-7xl mx-auto px-1 sm:px-2 py-1 flex-1 w-full select-none shrink-0 text-[8px] sm:text-xs">
+          <main className="max-w-7xl mx-auto px-1 sm:px-2 py-2.5 sm:py-4 flex-1 w-full select-none shrink-0 text-[8px] sm:text-xs">
             <div className="bg-gradient-to-b from-white to-slate-50/50 rounded-2xl border border-slate-100 shadow-[0_15px_42px_-12px_rgba(15,23,42,0.08),0_0_1px_rgba(15,23,42,0.1)] hover:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12),0_0_1px_rgba(15,23,42,0.12)] p-2 sm:p-3 space-y-2 sm:space-y-3 transition-all duration-300">
               {/* 상부 2단 좌우 대칭 레이아웃 */}
               <div className="grid grid-cols-2 gap-2 sm:gap-5 items-stretch divide-x divide-slate-100">
@@ -971,14 +971,14 @@ const App: React.FC = () => {
                         </div>
                         <div className="mt-0.5 flex items-center justify-between gap-1 flex-wrap">
                           <div className="flex gap-0.5">
-                            {[100000, 50000, 10000].map(amt => (
+                            {[10000, -10000].map(amt => (
                               <button
                                 key={amt}
                                 type="button"
-                                onClick={() => setState(prev => ({ ...prev, employeeDiscount: (prev.employeeDiscount || 0) + amt }))}
+                                onClick={() => setState(prev => ({ ...prev, employeeDiscount: Math.max(0, (prev.employeeDiscount || 0) + amt) }))}
                                 className="px-1 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[7.5px] sm:text-[9px] font-bold rounded cursor-pointer border border-slate-200"
                               >
-                                +{amt / 10000}만
+                                {amt > 0 ? '+1만' : '-1만'}
                               </button>
                             ))}
                             <button
@@ -986,7 +986,7 @@ const App: React.FC = () => {
                               onClick={() => setState(prev => ({ ...prev, employeeDiscount: 0 }))}
                               className="px-1 py-0.5 bg-red-50 hover:bg-red-100 text-[#E2000F] text-[7.5px] sm:text-[9px] font-bold rounded cursor-pointer border border-red-100"
                             >
-                              지움
+                              지움/직접입력
                             </button>
                           </div>
                           <span className="text-[7.5px] sm:text-[9px] font-black text-slate-400 hover:text-[#E2000F] cursor-pointer" onClick={() => setShowSecretModal(true)}>
@@ -1008,7 +1008,7 @@ const App: React.FC = () => {
                   <div className="space-y-2 text-[10px] sm:text-xs">
                     {/* 개통 요금제 */}
                     <div className="grid grid-cols-12 gap-1 items-center">
-                      <label className="col-span-4 text-[9px] sm:text-[10.5px] font-black text-slate-700">개통 요금제 (M+4)</label>
+                      <label className="col-span-4 text-[9px] sm:text-[10.5px] font-black text-slate-700">개통 요금제</label>
                       <div className="col-span-8">
                         <select 
                           className="w-full px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 font-black text-[8.5px] sm:text-[10.5px] text-slate-900 outline-none cursor-pointer" 
@@ -1114,7 +1114,7 @@ const App: React.FC = () => {
           </main>
 
           {/* Precautions Section */}
-          <section className="max-w-6xl mx-auto px-3 mt-1.5 mb-1.5">
+          <section className="max-w-6xl mx-auto px-3 mt-0.5 mb-2">
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 shadow-sm">
               <div className="flex gap-2.5">
                 <div className="text-slate-400 mt-0.5">
@@ -1132,7 +1132,7 @@ const App: React.FC = () => {
         </>
       )}
 
-      <footer className="max-w-6xl mx-auto px-3 mt-3 mb-3 text-center relative">
+      <footer className="max-w-6xl mx-auto px-3 mt-2 mb-5 text-center relative">
         <div className="w-10 h-1 bg-gradient-to-r from-[#E2000F] to-[#F37321] mx-auto rounded-full mb-2 opacity-50"></div>
         <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">SK TELECOM SALES CONSULTING • v4.3</p>
         <button onClick={() => isAdmin ? setIsAdmin(false) : setShowLogin(true)} className="absolute right-3 bottom-0 text-slate-300 pointer-events-auto hover:text-slate-500 transition-colors" title="관리자 설정"><i className="fas fa-cog text-sm"></i></button>
