@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { DiscountType, PaymentMethod, SktPlan, SktDevice, CalculatorState, DeviceCategory, JoinType } from './types';
 import { db } from './firebase';
 import { doc, setDoc, onSnapshot } from 'firebase/firestore';
@@ -62,18 +62,41 @@ const DEFAULT_DEVICES: SktDevice[] = [
   { id: 'dev-1767915282122', name: 'iPhone 17 ProMax (512GB)', price: 2288000, category: 'apple', order: 80 },
 ];
 
+const PLAN_NAME_MAP: Record<string, string> = {
+  '5GX 프리미엄': '베스트 109',
+  '프리미엄': '베스트 109',
+  '5GX 프라임플러스': '베스트 99',
+  '프라임플러스': '베스트 99',
+  '5GX 프라임': '베스트 89',
+  '프라임': '베스트 89',
+  '5GX 레귤러플러스': '라이트 79',
+  '레귤러플러스': '라이트 79',
+  '5GX 레귤러': '라이트 69',
+  '레귤러': '라이트 69',
+  '5GX 베이직플러스': '라이트 59',
+  '베이직플러스': '라이트 59',
+  '5GX 슬림': '라이트 55',
+  '슬림': '라이트 55',
+  '5GX 베이직': '라이트 49',
+  '베이직': '라이트 49',
+  '5GX 컴팩트플러스': '라이트 45',
+  '컴팩트플러스': '라이트 45',
+  '5GX 컴팩트': '라이트 39',
+  '컴팩트': '라이트 39',
+};
+
 const DEFAULT_PLANS: SktPlan[] = [
-  { id: '5gx-premium', name: '5GX 프리미엄', price: 109000, subsidy: { 's25-ultra': 500000, 's25-plus': 500000, 's25-base': 500000, 'dev-1767915282122': 220000, 'dev-1767915303673': 220000, 'dev-1767915327593': 450000, 'dev-1767915340737': 450000, 'dev-1767915359969': 450000, 'dev-1767915389512': 450000, 'dev-1767915429280': 450000, 'dev-1767915442264': 450000, 'dev-1767915493279': 500000, 'dev-1767915504591': 500000, 'dev-1767915524863': 600000, 'dev-1767915570366': 600000, 'dev-1767915712564': 500000, 'dev-1767915766460': 500000, 'dev-1767916003353': 500000, 'dev-1767916109151': 530000, 'dev-1767916167575': 357000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 600000, 'dev-1767917190001': 600000, 'dev-1773351295024': 190000, 'dev-1773351313896': 190000, 'dev-1773351325464': 190000, 'dev-1773351341399': 190000, 'dev-1773351360511': 190000, 'dev-1773351373759': 190000 } },
-  { id: '5gx-prime-plus', name: '5GX 프라임플러스', price: 99000, subsidy: { 's25-ultra': 490000, 's25-plus': 490000, 's25-base': 490000, 'dev-1767915282122': 180000, 'dev-1767915303673': 180000, 'dev-1767915327593': 430000, 'dev-1767915340737': 430000, 'dev-1767915359969': 430000, 'dev-1767915389512': 430000, 'dev-1767915429280': 430000, 'dev-1767915442264': 430000, 'dev-1767915493279': 490000, 'dev-1767915504591': 490000, 'dev-1767915524863': 590000, 'dev-1767915570366': 590000, 'dev-1767915712564': 490000, 'dev-1767915766460': 490000, 'dev-1767916003353': 490000, 'dev-1767916109151': 500000, 'dev-1767916167575': 340000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 590000, 'dev-1767917190001': 590000, 'dev-1773351295024': 173000, 'dev-1773351313896': 173000, 'dev-1773351325464': 173000, 'dev-1773351341399': 173000, 'dev-1773351360511': 173000, 'dev-1773351373759': 173000 } },
-  { id: '5gx-prime', name: '5GX 프라임', price: 89000, subsidy: { 's25-ultra': 480000, 's25-plus': 480000, 's25-base': 480000, 'dev-1767915282122': 150000, 'dev-1767915303673': 150000, 'dev-1767915327593': 420000, 'dev-1767915340737': 420000, 'dev-1767915359969': 420000, 'dev-1767915389512': 420000, 'dev-1767915429280': 420000, 'dev-1767915442264': 420000, 'dev-1767915493279': 480000, 'dev-1767915504591': 480000, 'dev-1767915524863': 580000, 'dev-1767915570366': 580000, 'dev-1767915712564': 480000, 'dev-1767915766460': 480000, 'dev-1767916003353': 480000, 'dev-1767916109151': 480000, 'dev-1767916167575': 320000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 580000, 'dev-1767917190001': 580000, 'dev-1773351295024': 150000, 'dev-1773351313896': 150000, 'dev-1773351325464': 150000, 'dev-1773351341399': 150000, 'dev-1773351360511': 150000, 'dev-1773351373759': 150000 } },
-  { id: 'plan-1767916389004', name: '5GX 레귤러플러스', price: 79000, subsidy: { 's25-ultra': 453000, 's25-plus': 453000, 's25-base': 453000, 'dev-1767915282122': 135000, 'dev-1767915303673': 135000, 'dev-1767915327593': 393000, 'dev-1767915340737': 393000, 'dev-1767915359969': 393000, 'dev-1767915389512': 393000, 'dev-1767915429280': 393000, 'dev-1767915442264': 393000, 'dev-1767915493279': 453000, 'dev-1767915504591': 453000, 'dev-1767915524863': 553000, 'dev-1767915570366': 553000, 'dev-1767915712564': 453000, 'dev-1767915766460': 453000, 'dev-1767916003353': 453000, 'dev-1767916109151': 425000, 'dev-1767916167575': 283000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 553000, 'dev-1767917190001': 553000, 'dev-1773351295024': 134000, 'dev-1773351313896': 134000, 'dev-1773351325464': 134000, 'dev-1773351341399': 134000, 'dev-1773351360511': 134000, 'dev-1773351373759': 134000 } },
-  { id: '5gx-regular', name: '5GX 레귤러', price: 69000, subsidy: { 's25-ultra': 420000, 's25-plus': 420000, 's25-base': 420000, 'dev-1767915282122': 118000, 'dev-1767915303673': 118000, 'dev-1767915327593': 360000, 'dev-1767915340737': 360000, 'dev-1767915359969': 360000, 'dev-1767915389512': 360000, 'dev-1767915429280': 360000, 'dev-1767915442264': 360000, 'dev-1767915493279': 420000, 'dev-1767915504591': 420000, 'dev-1767915524863': 520000, 'dev-1767915570366': 520000, 'dev-1767915712564': 420000, 'dev-1767915766460': 420000, 'dev-1767916003353': 420000, 'dev-1767916109151': 355000, 'dev-1767916167575': 248000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 520000, 'dev-1767917190001': 520000, 'dev-1773351295024': 114000, 'dev-1773351313896': 114000, 'dev-1773351325464': 114000, 'dev-1773351341399': 114000, 'dev-1773351360511': 114000, 'dev-1773351373759': 114000 } },
-  { id: 'plan-1767916423859', name: '5GX 베이직플러스', price: 59000, subsidy: { 's25-ultra': 395000, 's25-plus': 395000, 's25-base': 395000, 'dev-1767915282122': 112000, 'dev-1767915303673': 112000, 'dev-1767915327593': 335000, 'dev-1767915340737': 335000, 'dev-1767915359969': 335000, 'dev-1767915389512': 335000, 'dev-1767915429280': 335000, 'dev-1767915442264': 335000, 'dev-1767915493279': 395000, 'dev-1767915504591': 395000, 'dev-1767915524863': 495000, 'dev-1767915570366': 495000, 'dev-1767915712564': 395000, 'dev-1767915766460': 395000, 'dev-1767916003353': 395000, 'dev-1767916109151': 336000, 'dev-1767916167575': 239000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 495000, 'dev-1767917190001': 495000, 'dev-1773351295024': 109000, 'dev-1773351313896': 109000, 'dev-1773351325464': 109000, 'dev-1773351341399': 109000, 'dev-1773351360511': 109000, 'dev-1773351373759': 109000 } },
-  { id: '5gx-slim', name: '5GX 슬림', price: 55000, subsidy: { 's25-ultra': 370000, 's25-plus': 370000, 's25-base': 370000, 'dev-1767915282122': 107000, 'dev-1767915303673': 107000, 'dev-1767915327593': 310000, 'dev-1767915340737': 310000, 'dev-1767915359969': 310000, 'dev-1767915389512': 310000, 'dev-1767915429280': 310000, 'dev-1767915442264': 310000, 'dev-1767915493279': 370000, 'dev-1767915504591': 370000, 'dev-1767915524863': 470000, 'dev-1767915570366': 470000, 'dev-1767915712564': 370000, 'dev-1767915766460': 370000, 'dev-1767916003353': 370000, 'dev-1767916109151': 316000, 'dev-1767916167575': 230000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 470000, 'dev-1767917190001': 470000, 'dev-1773351295024': 104000, 'dev-1773351313896': 104000, 'dev-1773351325464': 104000, 'dev-1773351341399': 104000, 'dev-1773351360511': 104000, 'dev-1773351373759': 104000 } },
-  { id: 'plan-1767916466435', name: '5GX 베이직', price: 49000, subsidy: { 's25-ultra': 333000, 's25-plus': 333000, 's25-base': 333000, 'dev-1767915282122': 100000, 'dev-1767915303673': 100000, 'dev-1767915327593': 273000, 'dev-1767915340737': 273000, 'dev-1767915359969': 273000, 'dev-1767915389512': 273000, 'dev-1767915429280': 273000, 'dev-1767915442264': 273000, 'dev-1767915493279': 333000, 'dev-1767915504591': 333000, 'dev-1767915524863': 433000, 'dev-1767915570366': 433000, 'dev-1767915712564': 333000, 'dev-1767915766460': 333000, 'dev-1767916003353': 333000, 'dev-1767916109151': 287000, 'dev-1767916167575': 215000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 433000, 'dev-1767917190001': 433000, 'dev-1773351295024': 96000, 'dev-1773351313896': 96000, 'dev-1773351325464': 96000, 'dev-1773351341399': 96000, 'dev-1773351360511': 96000, 'dev-1773351373759': 96000 } },
-  { id: 'plan-1767916494610', name: '5GX 컴팩트플러스', price: 45000, subsidy: { 's25-ultra': 315000, 's25-plus': 315000, 's25-base': 315000, 'dev-1767915282122': 88000, 'dev-1767915303673': 88000, 'dev-1767915327593': 255000, 'dev-1767915340737': 255000, 'dev-1767915359969': 255000, 'dev-1767915389512': 255000, 'dev-1767915429280': 255000, 'dev-1767915442264': 255000, 'dev-1767915493279': 310000, 'dev-1767915504591': 310000, 'dev-1767915524863': 410000, 'dev-1767915570366': 410000, 'dev-1767915712564': 315000, 'dev-1767915766460': 315000, 'dev-1767916003353': 315000, 'dev-1767916109151': 265000, 'dev-1767916167575': 195000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 415000, 'dev-1767917190001': 415000, 'dev-1773351295024': 90000, 'dev-1773351313896': 90000, 'dev-1773351325464': 90000, 'dev-1773351341399': 90000, 'dev-1773351360511': 90000, 'dev-1773351373759': 90000 } },
+  { id: '5gx-premium', name: '베스트 109', price: 109000, subsidy: { 's25-ultra': 500000, 's25-plus': 500000, 's25-base': 500000, 'dev-1767915282122': 220000, 'dev-1767915303673': 220000, 'dev-1767915327593': 450000, 'dev-1767915340737': 450000, 'dev-1767915359969': 450000, 'dev-1767915389512': 450000, 'dev-1767915429280': 450000, 'dev-1767915442264': 450000, 'dev-1767915493279': 500000, 'dev-1767915504591': 500000, 'dev-1767915524863': 600000, 'dev-1767915570366': 600000, 'dev-1767915712564': 500000, 'dev-1767915766460': 500000, 'dev-1767916003353': 500000, 'dev-1767916109151': 530000, 'dev-1767916167575': 357000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 600000, 'dev-1767917190001': 600000, 'dev-1773351295024': 190000, 'dev-1773351313896': 190000, 'dev-1773351325464': 190000, 'dev-1773351341399': 190000, 'dev-1773351360511': 190000, 'dev-1773351373759': 190000 } },
+  { id: '5gx-prime-plus', name: '베스트 99', price: 99000, subsidy: { 's25-ultra': 490000, 's25-plus': 490000, 's25-base': 490000, 'dev-1767915282122': 180000, 'dev-1767915303673': 180000, 'dev-1767915327593': 430000, 'dev-1767915340737': 430000, 'dev-1767915359969': 430000, 'dev-1767915389512': 430000, 'dev-1767915429280': 430000, 'dev-1767915442264': 430000, 'dev-1767915493279': 490000, 'dev-1767915504591': 490000, 'dev-1767915524863': 590000, 'dev-1767915570366': 590000, 'dev-1767915712564': 490000, 'dev-1767915766460': 490000, 'dev-1767916003353': 490000, 'dev-1767916109151': 500000, 'dev-1767916167575': 340000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 590000, 'dev-1767917190001': 590000, 'dev-1773351295024': 173000, 'dev-1773351313896': 173000, 'dev-1773351325464': 173000, 'dev-1773351341399': 173000, 'dev-1773351360511': 173000, 'dev-1773351373759': 173000 } },
+  { id: '5gx-prime', name: '베스트 89', price: 89000, subsidy: { 's25-ultra': 480000, 's25-plus': 480000, 's25-base': 480000, 'dev-1767915282122': 150000, 'dev-1767915303673': 150000, 'dev-1767915327593': 420000, 'dev-1767915340737': 420000, 'dev-1767915359969': 420000, 'dev-1767915389512': 420000, 'dev-1767915429280': 420000, 'dev-1767915442264': 420000, 'dev-1767915493279': 480000, 'dev-1767915504591': 480000, 'dev-1767915524863': 580000, 'dev-1767915570366': 580000, 'dev-1767915712564': 480000, 'dev-1767915766460': 480000, 'dev-1767916003353': 480000, 'dev-1767916109151': 480000, 'dev-1767916167575': 320000, 'dev-1767916206734': 293400, 'dev-1767916247917': 130000, 'dev-1767917169762': 580000, 'dev-1767917190001': 580000, 'dev-1773351295024': 150000, 'dev-1773351313896': 150000, 'dev-1773351325464': 150000, 'dev-1773351341399': 150000, 'dev-1773351360511': 150000, 'dev-1773351373759': 150000 } },
+  { id: 'plan-1767916389004', name: '라이트 79', price: 79000, subsidy: { 's25-ultra': 453000, 's25-plus': 453000, 's25-base': 453000, 'dev-1767915282122': 135000, 'dev-1767915303673': 135000, 'dev-1767915327593': 393000, 'dev-1767915340737': 393000, 'dev-1767915359969': 393000, 'dev-1767915389512': 393000, 'dev-1767915429280': 393000, 'dev-1767915442264': 393000, 'dev-1767915493279': 453000, 'dev-1767915504591': 453000, 'dev-1767915524863': 553000, 'dev-1767915570366': 553000, 'dev-1767915712564': 453000, 'dev-1767915766460': 453000, 'dev-1767916003353': 453000, 'dev-1767916109151': 425000, 'dev-1767916167575': 283000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 553000, 'dev-1767917190001': 553000, 'dev-1773351295024': 134000, 'dev-1773351313896': 134000, 'dev-1773351325464': 134000, 'dev-1773351341399': 134000, 'dev-1773351360511': 134000, 'dev-1773351373759': 134000 } },
+  { id: '5gx-regular', name: '라이트 69', price: 69000, subsidy: { 's25-ultra': 420000, 's25-plus': 420000, 's25-base': 420000, 'dev-1767915282122': 118000, 'dev-1767915303673': 118000, 'dev-1767915327593': 360000, 'dev-1767915340737': 360000, 'dev-1767915359969': 360000, 'dev-1767915389512': 360000, 'dev-1767915429280': 360000, 'dev-1767915442264': 360000, 'dev-1767915493279': 420000, 'dev-1767915504591': 420000, 'dev-1767915524863': 520000, 'dev-1767915570366': 520000, 'dev-1767915712564': 420000, 'dev-1767915766460': 420000, 'dev-1767916003353': 420000, 'dev-1767916109151': 355000, 'dev-1767916167575': 248000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 520000, 'dev-1767917190001': 520000, 'dev-1773351295024': 114000, 'dev-1773351313896': 114000, 'dev-1773351325464': 114000, 'dev-1773351341399': 114000, 'dev-1773351360511': 114000, 'dev-1773351373759': 114000 } },
+  { id: 'plan-1767916423859', name: '라이트 59', price: 59000, subsidy: { 's25-ultra': 395000, 's25-plus': 395000, 's25-base': 395000, 'dev-1767915282122': 112000, 'dev-1767915303673': 112000, 'dev-1767915327593': 335000, 'dev-1767915340737': 335000, 'dev-1767915359969': 335000, 'dev-1767915389512': 335000, 'dev-1767915429280': 335000, 'dev-1767915442264': 335000, 'dev-1767915493279': 395000, 'dev-1767915504591': 395000, 'dev-1767915524863': 495000, 'dev-1767915570366': 495000, 'dev-1767915712564': 395000, 'dev-1767915766460': 395000, 'dev-1767916003353': 395000, 'dev-1767916109151': 336000, 'dev-1767916167575': 239000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 495000, 'dev-1767917190001': 495000, 'dev-1773351295024': 109000, 'dev-1773351313896': 109000, 'dev-1773351325464': 109000, 'dev-1773351341399': 109000, 'dev-1773351360511': 109000, 'dev-1773351373759': 109000 } },
+  { id: '5gx-slim', name: '라이트 55', price: 55000, subsidy: { 's25-ultra': 370000, 's25-plus': 370000, 's25-base': 370000, 'dev-1767915282122': 107000, 'dev-1767915303673': 107000, 'dev-1767915327593': 310000, 'dev-1767915340737': 310000, 'dev-1767915359969': 310000, 'dev-1767915389512': 310000, 'dev-1767915429280': 310000, 'dev-1767915442264': 310000, 'dev-1767915493279': 370000, 'dev-1767915504591': 370000, 'dev-1767915524863': 470000, 'dev-1767915570366': 470000, 'dev-1767915712564': 370000, 'dev-1767915766460': 370000, 'dev-1767916003353': 370000, 'dev-1767916109151': 316000, 'dev-1767916167575': 230000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 470000, 'dev-1767917190001': 470000, 'dev-1773351295024': 104000, 'dev-1773351313896': 104000, 'dev-1773351325464': 104000, 'dev-1773351341399': 104000, 'dev-1773351360511': 104000, 'dev-1773351373759': 104000 } },
+  { id: 'plan-1767916466435', name: '라이트 49', price: 49000, subsidy: { 's25-ultra': 333000, 's25-plus': 333000, 's25-base': 333000, 'dev-1767915282122': 100000, 'dev-1767915303673': 100000, 'dev-1767915327593': 273000, 'dev-1767915340737': 273000, 'dev-1767915359969': 273000, 'dev-1767915389512': 273000, 'dev-1767915429280': 273000, 'dev-1767915442264': 273000, 'dev-1767915493279': 333000, 'dev-1767915504591': 333000, 'dev-1767915524863': 433000, 'dev-1767915570366': 433000, 'dev-1767915712564': 333000, 'dev-1767915766460': 333000, 'dev-1767916003353': 333000, 'dev-1767916109151': 287000, 'dev-1767916167575': 215000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 433000, 'dev-1767917190001': 433000, 'dev-1773351295024': 96000, 'dev-1773351313896': 96000, 'dev-1773351325464': 96000, 'dev-1773351341399': 96000, 'dev-1773351360511': 96000, 'dev-1773351373759': 96000 } },
+  { id: 'plan-1767916494610', name: '라이트 45', price: 45000, subsidy: { 's25-ultra': 315000, 's25-plus': 315000, 's25-base': 315000, 'dev-1767915282122': 88000, 'dev-1767915303673': 88000, 'dev-1767915327593': 255000, 'dev-1767915340737': 255000, 'dev-1767915359969': 255000, 'dev-1767915389512': 255000, 'dev-1767915429280': 255000, 'dev-1767915442264': 255000, 'dev-1767915493279': 310000, 'dev-1767915504591': 310000, 'dev-1767915524863': 410000, 'dev-1767915570366': 410000, 'dev-1767915712564': 315000, 'dev-1767915766460': 315000, 'dev-1767916003353': 315000, 'dev-1767916109151': 265000, 'dev-1767916167575': 195000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 415000, 'dev-1767917190001': 415000, 'dev-1773351295024': 90000, 'dev-1773351313896': 90000, 'dev-1773351325464': 90000, 'dev-1773351341399': 90000, 'dev-1773351360511': 90000, 'dev-1773351373759': 90000 } },
   { id: 'plan-1767916505570', name: '0틴5G', price: 45000, subsidy: { 's25-ultra': 315000, 's25-plus': 315000, 's25-base': 315000, 'dev-1767915282122': 88000, 'dev-1767915303673': 88000, 'dev-1767915327593': 255000, 'dev-1767915340737': 255000, 'dev-1767915359969': 255000, 'dev-1767915389512': 255000, 'dev-1767915429280': 255000, 'dev-1767915442264': 255000, 'dev-1767915493279': 310000, 'dev-1767915504591': 310000, 'dev-1767915524863': 410000, 'dev-1767915570366': 410000, 'dev-1767915712564': 315000, 'dev-1767915766460': 315000, 'dev-1767916003353': 315000, 'dev-1767916109151': 265000, 'dev-1767916167575': 195000, 'dev-1767916206734': 293400, 'dev-1767916247917': 98000, 'dev-1767917169762': 415000, 'dev-1767917190001': 415000, 'dev-1773351295024': 90000, 'dev-1773351313896': 90000, 'dev-1773351325464': 90000, 'dev-1773351341399': 90000, 'dev-1773351360511': 90000, 'dev-1773351373759': 90000 } },
-  { id: 'plan-1767916528994', name: '5GX 컴팩트', price: 39000, subsidy: { 'dev-1767916206734': 285000, 'dev-1767916247917': 88000, 'dev-1773351295024': 80000, 'dev-1773351313896': 80000, 'dev-1773351325464': 80000, 'dev-1773351341399': 80000, 'dev-1773351360511': 80000, 'dev-1773351373759': 80000 } },
+  { id: 'plan-1767916528994', name: '라이트 39', price: 39000, subsidy: { 'dev-1767916206734': 285000, 'dev-1767916247917': 88000, 'dev-1773351295024': 80000, 'dev-1773351313896': 80000, 'dev-1773351325464': 80000, 'dev-1773351341399': 80000, 'dev-1773351360511': 80000, 'dev-1773351373759': 80000 } },
   { id: 'plan-1767916543506', name: 'T플랜세이브', price: 33000, subsidy: { 'dev-1767916206734': 270000, 'dev-1767916247917': 88000, 'dev-1773351295024': 0, 'dev-1773351313896': 0, 'dev-1773351325464': 0, 'dev-1773351341399': 0, 'dev-1773351360511': 0, 'dev-1773351373759': 0 } },
   { id: 'plan-1767916558442', name: 'Zem플랜베스트', price: 26000, subsidy: { 'dev-1767916206734': 270000, 'dev-1767916247917': 88000, 'dev-1773351295024': 0, 'dev-1773351313896': 0, 'dev-1773351325464': 0, 'dev-1773351341399': 0, 'dev-1773351360511': 0, 'dev-1773351373759': 0 } },
   { id: 'plan-1767916567289', name: 'Zem플랜스마트', price: 19800, subsidy: { 'dev-1767916206734': 270000, 'dev-1767916247917': 88000, 'dev-1767917169762': 224000, 'dev-1767917190001': 245000, 'dev-1773351295024': 0, 'dev-1773351313896': 0, 'dev-1773351325464': 0, 'dev-1773351341399': 0, 'dev-1773351360511': 0, 'dev-1773351373759': 0 } },
@@ -143,7 +166,13 @@ const App: React.FC = () => {
       if (docSnap.exists()) {
         const data = docSnap.data();
         if (data.devices) setDevices(data.devices);
-        if (data.plans) setPlans(data.plans);
+        if (data.plans) {
+          const normalizedPlans = (data.plans as SktPlan[]).map(p => ({
+            ...p,
+            name: PLAN_NAME_MAP[p.name] || p.name
+          }));
+          setPlans(normalizedPlans);
+        }
       }
     });
 
@@ -235,7 +264,7 @@ const App: React.FC = () => {
   const [state, setState] = useState<CalculatorState>({
     deviceId: sortedDevices.find(d => d.category === 's-series')?.id || sortedDevices[0]?.id || '',
     initialPlanId: sortedPlans[0]?.id || '',
-    afterPlanId: sortedPlans.find(p => p.name.includes('컴팩트플러스'))?.id || sortedPlans[sortedPlans.length - 1]?.id || '',
+    afterPlanId: sortedPlans.find(p => p.name.includes('라이트 45') || p.name.includes('컴팩트플러스'))?.id || sortedPlans[sortedPlans.length - 1]?.id || '',
     discountType: DiscountType.CONTRACT,
     paymentMethod: PaymentMethod.INSTALLMENT,
     joinType: JoinType.CHANGE,
@@ -258,50 +287,70 @@ const App: React.FC = () => {
     setState(prev => ({ ...prev, maintenanceMonths: months }));
   }, [state.discountType]);
 
-  // [시스템 추가] 임직원 할인 자동 계산 로직
-  useEffect(() => {
-    const plan = plans.find(p => p.id === state.initialPlanId);
-    if (!plan) return;
+  const discountInputRef = useRef<HTMLInputElement>(null);
+
+  // [시스템 추가] 임직원 할인 자동 계산 함수
+  const getAutoEmployeeDiscount = useCallback((
+    deviceId: string,
+    initialPlanId: string,
+    joinType: JoinType,
+    discountType: DiscountType
+  ) => {
+    const plan = plans.find(p => p.id === initialPlanId);
+    if (!plan) return 0;
 
     let planKey: 'primePlus' | 'premium' | null = null;
-    if (plan.name.includes('프라임플러스')) planKey = 'primePlus';
-    else if (plan.name.includes('프리미엄')) planKey = 'premium';
+    if (plan.name.includes('베스트 99') || plan.name.includes('프라임플러스')) planKey = 'primePlus';
+    else if (plan.name.includes('베스트 109') || plan.name.includes('프리미엄')) planKey = 'premium';
 
     // [특정 기종 예외] 갤럭시 와이드8, 갤럭시 A17 LTE는 모든 요금제에 할인 적용
-    const isAllPlanDevice = ['dev-1767916206734', 'dev-1767916247917'].includes(state.deviceId);
+    const isAllPlanDevice = ['dev-1767916206734', 'dev-1767916247917'].includes(deviceId);
     
-    // 해당 기종이 아니면서 프라임플러스/프리미엄도 아니면 할인 0
+    // 해당 기종이 아니면서 베스트 99/베스트 109(구 프라임플러스/프리미엄)도 아니면 할인 0
     if (!planKey && !isAllPlanDevice) {
-      setState(prev => ({ ...prev, employeeDiscount: 0 }));
-      return;
+      return 0;
     }
 
-    // 모든 요금제 적용 기종인데 프라임플러스/프리미엄이 아닌 경우 '프라임플러스' 기준 데이터 사용
+    // 모든 요금제 적용 기종인데 베스트 99/109가 아닌 경우 'primePlus' 기준 데이터 사용
     const effectivePlanKey = planKey || 'primePlus';
 
-    const deviceData = empDiscountData[state.deviceId];
+    const deviceData = empDiscountData[deviceId];
     if (!deviceData || !deviceData[effectivePlanKey]) {
-      setState(prev => ({ ...prev, employeeDiscount: 0 }));
-      return;
+      return 0;
     }
 
     const planData = deviceData[effectivePlanKey];
-    let field = '';
     
     // 가입유형 + 할인구분 조합으로 필드명 결정
-    const typePrefix = state.joinType === JoinType.NEW ? 'new' : state.joinType === JoinType.MNP ? 'mnp' : 'change';
-    const discSuffix = state.discountType === DiscountType.SUBSIDY ? 'Subsidy' : 'Contract';
-    field = `${typePrefix}${discSuffix}`;
+    const typePrefix = joinType === JoinType.NEW ? 'new' : joinType === JoinType.MNP ? 'mnp' : 'change';
+    const discSuffix = discountType === DiscountType.SUBSIDY ? 'Subsidy' : 'Contract';
+    const field = `${typePrefix}${discSuffix}`;
 
-    const discountAmount = (planData[field] || 0) * 10000; // 단위: 만원 -> 원
-    setState(prev => ({ ...prev, employeeDiscount: discountAmount }));
-  }, [state.deviceId, state.initialPlanId, state.joinType, state.discountType, empDiscountData, plans]);
+    return (planData[field] || 0) * 10000; // 단위: 만원 -> 원
+  }, [empDiscountData, plans]);
+
+  useEffect(() => {
+    const autoAmount = getAutoEmployeeDiscount(state.deviceId, state.initialPlanId, state.joinType, state.discountType);
+    setState(prev => ({ ...prev, employeeDiscount: autoAmount }));
+  }, [state.deviceId, state.initialPlanId, state.joinType, state.discountType, getAutoEmployeeDiscount]);
+
+  const handleApplyAutoDiscount = () => {
+    const autoAmount = getAutoEmployeeDiscount(state.deviceId, state.initialPlanId, state.joinType, state.discountType);
+    setState(prev => ({ ...prev, employeeDiscount: autoAmount }));
+  };
+
+  const handleClearDiscount = () => {
+    setState(prev => ({ ...prev, employeeDiscount: 0 }));
+    if (discountInputRef.current) {
+      discountInputRef.current.focus();
+    }
+  };
 
   const formatKrw = (val: number) => new Intl.NumberFormat('ko-KR').format(val) + '원';
 
   const selectedDevice = useMemo(() => devices.find(d => d.id === state.deviceId) || sortedDevices[0], [devices, sortedDevices, state.deviceId]);
   const initialPlan = useMemo(() => plans.find(p => p.id === state.initialPlanId) || sortedPlans[0], [plans, sortedPlans, state.initialPlanId]);
-  const afterPlan = useMemo(() => plans.find(p => p.id === state.afterPlanId) || sortedPlans.find(p => p.name.includes('컴팩트플러스')) || sortedPlans[sortedPlans.length - 1], [plans, sortedPlans, state.afterPlanId]);
+  const afterPlan = useMemo(() => plans.find(p => p.id === state.afterPlanId) || sortedPlans.find(p => p.name.includes('라이트 45') || p.name.includes('컴팩트플러스')) || sortedPlans[sortedPlans.length - 1], [plans, sortedPlans, state.afterPlanId]);
 
   const results = useMemo(() => {
     if (!selectedDevice || !initialPlan || !afterPlan) return null;
@@ -800,7 +849,7 @@ const App: React.FC = () => {
                               </button>
                             </div>
                           </td>
-                          <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200 bg-white">프라임플러스</td>
+                          <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200 bg-white">베스트 99</td>
                           <td className="p-1 border-r border-slate-100 bg-orange-50/20">{renderInput('primePlus', 'newSubsidy')}</td>
                           <td className="p-1 border-r border-slate-100 bg-orange-50/20">{renderInput('primePlus', 'newContract')}</td>
                           <td className="p-1 border-r border-slate-100 bg-blue-50/20">{renderInput('primePlus', 'mnpSubsidy')}</td>
@@ -810,7 +859,7 @@ const App: React.FC = () => {
                         </tr>
                         {/* 프리미엄 행 */}
                         <tr className="border-b border-slate-200">
-                          <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200 bg-white">프리미엄</td>
+                          <td className="px-4 py-3 font-bold text-slate-700 border-r border-slate-200 bg-white">베스트 109</td>
                           <td className="p-1 border-r border-slate-100 bg-orange-50/20">{renderInput('premium', 'newSubsidy')}</td>
                           <td className="p-1 border-r border-slate-100 bg-orange-50/20">{renderInput('premium', 'newContract')}</td>
                           <td className="p-1 border-r border-slate-100 bg-blue-50/20">{renderInput('premium', 'mnpSubsidy')}</td>
@@ -954,10 +1003,11 @@ const App: React.FC = () => {
 
                     {/* 임직원 할인금액 */}
                     <div className="grid grid-cols-12 gap-1 items-center">
-                      <label className="col-span-3 text-[9px] sm:text-[10.5px] font-black text-slate-700">임직원 할인</label>
+                      <label className="col-span-3 text-[9px] sm:text-[10.5px] font-black text-slate-700">직원 할인</label>
                       <div className="col-span-9">
                         <div className="relative">
                           <input 
+                            ref={discountInputRef}
                             type="number" 
                             className="w-full px-1.5 py-0.5 pr-6 rounded border border-slate-200 bg-slate-50 font-black text-[8.5px] sm:text-[10.5px] text-slate-900 focus:border-[#E2000F] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" 
                             value={state.employeeDiscount || ''} 
@@ -965,12 +1015,28 @@ const App: React.FC = () => {
                               const val = e.target.value === '' ? 0 : Number(e.target.value);
                               setState(prev => ({ ...prev, employeeDiscount: val }));
                             }}
-                            placeholder="할인금액 직접입력"
+                            placeholder="0"
                           />
                           <span className="absolute right-2 top-1/2 -translate-y-1/2 font-black text-[8px] sm:text-[9.5px] text-slate-400">원</span>
                         </div>
                         <div className="mt-0.5 flex items-center justify-between gap-1 flex-wrap">
-                          <div className="flex gap-0.5">
+                          <div className="flex gap-0.5 items-center flex-wrap">
+                            <button
+                              type="button"
+                              onClick={handleApplyAutoDiscount}
+                              className="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[7.5px] sm:text-[9px] font-black rounded cursor-pointer border border-blue-200 transition-colors"
+                              title="현재 단말기 및 요금제 기준 단가표 자동 계산"
+                            >
+                              자동
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleClearDiscount}
+                              className="px-1.5 py-0.5 bg-red-50 hover:bg-red-100 text-[#E2000F] text-[7.5px] sm:text-[9px] font-bold rounded cursor-pointer border border-red-200 transition-colors"
+                              title="금액을 지우고 직접 입력"
+                            >
+                              직접입력
+                            </button>
                             {[10000, -10000].map(amt => (
                               <button
                                 key={amt}
@@ -981,15 +1047,8 @@ const App: React.FC = () => {
                                 {amt > 0 ? '+1만' : '-1만'}
                               </button>
                             ))}
-                            <button
-                              type="button"
-                              onClick={() => setState(prev => ({ ...prev, employeeDiscount: 0 }))}
-                              className="px-1 py-0.5 bg-red-50 hover:bg-red-100 text-[#E2000F] text-[7.5px] sm:text-[9px] font-bold rounded cursor-pointer border border-red-100"
-                            >
-                              지움/직접입력
-                            </button>
                           </div>
-                          <span className="text-[7.5px] sm:text-[9px] font-black text-slate-400 hover:text-[#E2000F] cursor-pointer" onClick={() => setShowSecretModal(true)}>
+                          <span className="text-[7.5px] sm:text-[9px] font-black text-slate-400 hover:text-[#E2000F] cursor-pointer whitespace-nowrap" onClick={() => setShowSecretModal(true)}>
                             [단가표 보기]
                           </span>
                         </div>
